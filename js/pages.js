@@ -354,3 +354,74 @@ function structureHTML(){const a=tmSorted(),top=a.find(m=>m.level=='Head'),units
 const us=units.map(u=>{const h=a.find(m=>m.level=='Unit Head'&&m.group==u),mem=a.filter(m=>m.level=='Member'&&m.group==u);return`<div class="st-unit"><button class="st-p st-uh" data-tm="${h.id}">${av(h,'lg')}<span><b>${esc(h.title)}</b><small>${esc(h.role)}</small></span></button><div class="st-mem"><small>TEAM MEMBERS</small><div class="st-mg">${mem.map(m=>`<button class="st-m" data-tm="${m.id}">${av(m)}<b>${esc(m.title)}</b></button>`).join('')||'<p class="empty">No members yet.</p>'}</div></div></div>`});
 if(!top&&!n)return'<p class="empty">Add team members in Admin (People Development Team).</p>';
 return`<div class="st">${top?`<div class="st-top"><button class="st-p st-hd" data-tm="${top.id}" style="width:min(calc((100% - ${g}px)/${n||1}),460px)">${av(top,'lg')}<span><b>${esc(top.title)}</b><small>${esc(top.role)}</small></span></button></div>`:''}<div class="st-units ${n<2?'one':''}" style="grid-template-columns:repeat(${n||1},minmax(0,1fr));--l:calc((100% - ${g}px)/${n||1}/2);--r:calc((100% - ${g}px)/${n||1}/2)">${us.join('')}</div></div>`}
+
+/* =====================================================================
+   TAMBAHAN L&D WEBSITE  -  paste kat paling bawah js/pages.js
+   1) Home: buang Glance, Featured Video, Latest Announcements
+   2) Game Hub: tab kekal, page "Coming Soon"
+   3) How to Register: flow untuk LifeXcess, Workday, HR Avenue
+   4) Category untuk setiap training
+   ===================================================================== */
+
+/* ---------- CSS tambahan ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style id="extra-css">
+.tcat{display:inline-block;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;color:#fff;background:var(--c,#2463A5);margin:0}
+.tcat-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tc-lab{font-size:12px;font-weight:700;letter-spacing:.08em;color:#5b6b82;margin:16px 0 6px}
+.rg-tabs.x3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:700px){.rg-tabs.x3{grid-template-columns:1fr}}
+.hr-go{display:inline-flex;margin-top:18px}
+.hr-alt{margin-top:14px;padding:12px 16px;border-radius:12px;background:#eef4fb;color:#102E53;font-size:14px}
+.cs{text-align:center;padding:70px 20px}
+.cs-ic{width:96px;height:96px;margin:0 auto 22px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff40;display:flex;align-items:center;justify-content:center;color:#fff}
+.cs-ic svg{width:44px;height:44px}
+.cs h2{font-size:40px;margin:0 0 10px;color:#fff}
+.cs p{max-width:480px;margin:0 auto 26px;color:#c9d6e8}
+</style>`);
+
+/* ---------- 1) HOME: buang 3 section ---------- */
+{const _homeOld=V['index.html'];
+V['index.html']=()=>{let h=_homeOld();
+for(const mk of['L&D at a Glance','<h2>Featured Video</h2>','<h2>Latest Announcements</h2>'])h=cutSec(h,mk)[0];
+return h}}
+
+/* ---------- 2) GAME HUB: tab kekal, page Coming Soon ---------- */
+{const i=NAVI.findIndex(x=>x[1]=='library.html');
+if(!NAVI.some(x=>x[1]=='games.html'))NAVI.splice(i<0?NAVI.length:i+1,0,['GAME HUB','games.html'])}
+V['games.html']=()=>`<div style="display:none"><div class="tabs"><a data-t="m" class="on"></a></div><div id="gm"></div></div>${ban(...T[page])}<section class="wrap sec"><div class="cs"><div class="cs-ic">${I('gamepad-2')}</div><h2>Coming Soon</h2><p>The Game Hub is on its way. Learn, play and level up with us very soon.</p><a class="btn" href="index.html">Back to Home</a></div></section>`;
+
+/* ---------- 3) HOW TO REGISTER: 3 sistem ----------
+   Tukar link sebenar kat bahagian link: '#' bawah ni */
+const XHR=[
+{k:'sme',who:'SME Bank staff',sys:'LifeXcess',icon:'building-2',link:'#'},
+{k:'bpmb',who:'BPMB staff',sys:'Workday',icon:'landmark',link:'#'},
+{k:'exim',who:'EXIM Bank staff',sys:'HR Avenue',icon:'briefcase',link:'#'}];
+const xhrSteps=h=>[
+['layout-grid','Open the L&D website','Go to Programmes (Group Training Plan) or the Information Centre.'],
+['mouse-pointer-click','Click View Details','Choose the training you are interested in and open its details.'],
+['link','Select the registration link','If the training requires registration, click the registration link. If it does not, no further action is needed.'],
+['external-link','Redirect to '+h.sys,`You will be taken to ${h.sys}, the HR system for ${h.who}.`],
+['check-circle','Complete registration in '+h.sys,`Finish your registration in ${h.sys}. Activity completed.`]];
+const xhrPanel=(h,i)=>`<div class="rg-p ${i?'':'on'}" id="rg-${h.k}"><div class="rg-steps">${xhrSteps(h).map((s,j)=>`<div class="rg-s" style="--i:${j}"><div class="rg-n">${I(s[0])}<b>${j+1}</b></div><div class="rg-c"><h3>${s[1]}</h3><p>${s[2]}</p></div></div>`).join('')}</div><a class="btn hr-go" href="${h.link}" target="_blank" rel="noopener">Go to ${h.sys} ${I('arrow-right')}</a><div class="hr-alt">Registration is completed in ${h.sys}, not on this website.</div></div>`;
+const xhrHTML=()=>`<div class="rg-note">${I('info')}<p>Registration is done in your bank’s HR system. Select your bank below to see the steps.</p></div><h2 class="rg-h">Select your bank</h2><div class="rg-grid"><div><div class="rg-tabs x3">${XHR.map((h,i)=>`<button class="rg-t ${i?'':'on'}" data-rt="${h.k}">${I(h.icon)}<b>${h.sys}</b><small>${h.who}</small></button>`).join('')}</div>${XHR.map(xhrPanel).join('')}</div><aside class="rg-side"><h3>Need help?</h3><p>Questions about a programme or how to apply? Our team is happy to help.</p><button class="gbtn" data-team>${I('users')} Ask the Team</button></aside></div>${head('Frequently Asked Questions')}<div class="rg-faq">${vis('faq').map(f=>`<details><summary>${esc(f.title)}</summary><p>${esc(f.description)}</p></details>`).join('')}</div>`;
+{const _libOld=V['library.html'];
+V['library.html']=()=>_libOld().replace(/<div id="it-how" style="display:none">[\s\S]*<\/div><\/section>\s*$/,()=>`<div id="it-how" style="display:none">${xhrHTML()}</div></section>`)}
+
+/* ---------- 4) CATEGORY TRAINING ---------- */
+const TCATS=['Mandatory/Regulatory','Technical/Functional','Soft Skills','Leadership'];
+const TCOL={'Mandatory/Regulatory':'#c62828','Technical/Functional':'#2463A5','Soft Skills':'#1fa5a0','Leadership':'#7b5ea7'};
+const TCSAMPLE={3:'Leadership',12:'Leadership',15:'Leadership',6:'Technical/Functional',7:'Technical/Functional',9:'Technical/Functional',14:'Technical/Functional',10:'Soft Skills',13:'Soft Skills'};
+const tcat=t=>TCATS.includes(t.category)?t.category:(t.mandatory=='Yes'?TCATS[0]:(TCSAMPLE[String(t.id).replace(/\D/g,'')]||'Soft Skills'));
+const isMand=t=>t.mandatory=='Yes'||tcat(t)==TCATS[0];
+const tcard2=(t,i)=>`<article class="card tcard" data-tr="${t.id}"><div class="im">${img(t,i)}${demo(t)}${draft(t)}${isMand(t)?'<span class="mand">MANDATORY</span>':''}</div><div class="cb"><div class="tcat-row"><span class="chip on">${esc(t.quarter)} ${esc(t.year)}</span><span class="tcat" style="--c:${TCOL[tcat(t)]}">${esc(tcat(t))}</span></div><h3>${esc(t.title)}</h3><small>${I('building-2')} ${esc(t.department)}</small><p>${esc(t.description)}</p><span class="btn sm">View Details</span></div></article>`;
+function tdetail(t){modal(`<div class="mh">${img(t)}</div><div class="mc"><div class="tr-badges">${isMand(t)?'<span class="mand in">MANDATORY</span>':'<span class="opt">Optional</span>'}<span class="chip on">${esc(t.quarter)} ${esc(t.year)}</span><span class="tcat" style="--c:${TCOL[tcat(t)]}">${esc(tcat(t))}</span></div><h2>${esc(t.title)}</h2><p>${esc(t.description)}</p><h4>Learning objectives</h4><ul>${lines(t.objectives).map(o=>`<li>${esc(o)}</li>`).join('')}</ul><div class="meta"><div>${I('calendar')} ${fd(t.date)||'Date to be confirmed'}</div><div>${I('clock')} ${esc(t.time||'To be confirmed')}</div><div>${I('map-pin')} ${esc(t.location||'To be confirmed')}</div><div>${I('building-2')} Organised by ${esc(t.department)}</div><div>${I('users')} ${esc(t.audience)}</div><div>${I('layers')} ${esc(t.quarter)} ${esc(t.year)} (${QN[t.quarter]||''})</div></div><a class="btn" href="register.html">How to Register</a></div>`)}
+function trainingUI2(){const f=$('#tp');if(!f)return;
+const all=vis('trainings'),up=all.filter(x=>x.phase!=='Completed'),depts=[...new Set(all.map(x=>x.department).filter(Boolean))].sort();let q='',cat='All',qt='All',d='';
+f.innerHTML=`<div class="tr-sum"><div><b>${up.length}</b><span>Trainings planned</span></div><div class="m"><b>${up.filter(isMand).length}</b><span>Mandatory</span></div><div><b>${new Set(up.map(x=>x.department)).size}</b><span>Departments</span></div></div><div class="tools"><div class="sb">${I('search')}<input id="tq" placeholder="Search trainings..."></div><select id="td" class="dsel"><option value="">All departments</option>${depts.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div><p class="tc-lab">CATEGORY</p><div class="chips tr-ch" id="tc-cat">${['All',...TCATS].map(x=>`<button class="chip" data-cv="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="tc-lab">QUARTER</p><div class="chips tr-ch" id="tc-qt">${['All','Q1','Q2','Q3','Q4','Past Trainings'].map(x=>`<button class="chip" data-cv="${x}">${x}</button>`).join('')}</div><p class="tr-note" id="tn"></p><div id="to"></div>`;
+const go=()=>{const past=qt=='Past Trainings',a=(past?all.filter(x=>x.phase=='Completed'):up).filter(x=>(cat=='All'||tcat(x)==cat)&&(/^Q\d$/.test(qt)?x.quarter==qt:true)&&(!d||x.department==d)&&(x.title+' '+x.description+' '+x.department+' '+tcat(x)).toLowerCase().includes(q));
+$$('#tc-cat .chip',f).forEach(b=>b.classList.toggle('on',b.dataset.cv==cat));$$('#tc-qt .chip',f).forEach(b=>b.classList.toggle('on',b.dataset.cv==qt));
+$('#tn').textContent=a.length+' training'+(a.length==1?'':'s')+' shown'+(cat==TCATS[0]?' · these trainings are compulsory':'');
+$('#to').innerHTML=past?grid(a.sort((x,y)=>String(y.date).localeCompare(x.date)),tcard2):(['Q1','Q2','Q3','Q4'].map(Q=>{const b=a.filter(x=>x.quarter==Q);return b.length?`${head(Q+' · '+QN[Q])}<div class="grid">${b.map(tcard2).join('')}</div>`:''}).join('')||'<p class="empty">No trainings match your filters.</p>');ic()};
+$('#tq').oninput=e=>{q=e.target.value.toLowerCase();go()};$('#td').onchange=e=>{d=e.target.value;go()};
+f.onclick=e=>{const b=e.target.closest('#tc-cat .chip');if(b){cat=b.dataset.cv;go();return}const c=e.target.closest('#tc-qt .chip');if(c){qt=c.dataset.cv;go()}};go()}
+V['training-plan.html']=()=>{setTimeout(trainingUI2,0);return`${ban(...T[page])}<section class="wrap sec"><div id="tp"></div></section>`};
